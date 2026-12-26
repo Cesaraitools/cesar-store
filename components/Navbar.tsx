@@ -114,6 +114,13 @@ export default function Navbar() {
             "border-cyan-200 bg-cyan-50 text-cyan-700 hover:border-cyan-300 hover:bg-cyan-100",
         },
         {
+          href: "/categories",
+          label: isAr ? "الأقسام" : "CATEGORIES",
+          icon: LayoutGrid,
+          buttonClass:
+            "border-blue-200 bg-blue-50 text-blue-700 hover:border-blue-300 hover:bg-blue-100",
+        },
+        {
           href: "/wholesale",
           label: isAr ? "متجر الجملة" : "WHOLESALE SHOP",
           buttonClass:
@@ -180,7 +187,7 @@ export default function Navbar() {
         <div className="flex min-w-0 items-center gap-2 md:gap-3" dir={isAr ? "rtl" : "ltr"}>
           
           {/* Navigation Links */}
-          <div className="mx-2 hidden items-center gap-2 lg:flex">
+          <div className={`mx-2 hidden items-center gap-2 ${isWholesaleSection ? "lg:flex" : "md:flex"}`}>
             {navigationLinks
               .filter((link) => !link.authOnly || (!loading && user))
               .map((link) => {
@@ -191,7 +198,8 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     prefetch={false}
-                    className={`flex min-h-12 items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-black shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${link.buttonClass}`}
+                    aria-current={pathname === link.href ? "page" : undefined}
+                    className={`${isWholesaleSection || link.href === "/shop" || link.href === "/categories" ? "flex" : "hidden lg:flex"} min-h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl border px-2.5 py-3 text-xs font-black shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md xl:gap-2 xl:px-4 xl:text-sm ${link.buttonClass}`}
                   >
                     {Icon ? <Icon size={18} strokeWidth={2.4} /> : null}
                     {link.label}
@@ -216,7 +224,7 @@ export default function Navbar() {
             <>
                 {user ? (
                   <div className="flex min-h-11 items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-1.5 shadow-sm md:min-h-12 md:px-2.5">
-                    <span className="hidden max-w-[130px] truncate text-xs font-black text-emerald-800 lg:block">
+                    <span className="hidden max-w-[72px] truncate text-xs font-black text-emerald-800 lg:block xl:max-w-[130px]">
                       {user.email}
                     </span>
                     <button
