@@ -16,53 +16,6 @@ type Props = {
   initialShowcase: LandingShowcase;
 };
 
-const SUPABASE_STORAGE_HOST = "bdmumdbykzbozgkxtsmk.supabase.co";
-const SUPABASE_PUBLIC_OBJECT_PATH = "/storage/v1/object/public/";
-const SUPABASE_PUBLIC_RENDER_PATH = "/storage/v1/render/image/public/";
-
-function getTransformedCategoryImage(
-  source: string,
-  width: number,
-  height: number
-) {
-  try {
-    const url = new URL(source);
-
-    if (
-      url.hostname !== SUPABASE_STORAGE_HOST ||
-      !url.pathname.startsWith(SUPABASE_PUBLIC_OBJECT_PATH)
-    ) {
-      return source;
-    }
-
-    url.pathname = url.pathname.replace(
-      SUPABASE_PUBLIC_OBJECT_PATH,
-      SUPABASE_PUBLIC_RENDER_PATH
-    );
-    url.searchParams.set("width", String(width));
-    url.searchParams.set("height", String(height));
-    url.searchParams.set("quality", "72");
-    url.searchParams.set("resize", "cover");
-
-    return url.toString();
-  } catch {
-    return source;
-  }
-}
-
-function getCategoryImageSources(source: string) {
-  const mobile = getTransformedCategoryImage(source, 320, 400);
-  const desktop = getTransformedCategoryImage(source, 480, 600);
-
-  return {
-    src: mobile,
-    srcSet:
-      mobile === source && desktop === source
-        ? undefined
-        : `${mobile} 320w, ${desktop} 480w`,
-  };
-}
-
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
@@ -410,9 +363,6 @@ export default function OrbitLandingHero({ lang, initialShowcase }: Props) {
         <div className="relative mt-8 h-[300px] w-full max-w-6xl [perspective:1400px] md:mt-10 md:h-[350px] lg:h-[380px]">
           {categories.map((category, index) => {
             const copy = category[lang] || category.ar;
-            const imageSources = getCategoryImageSources(
-              category.image || "/placeholder.png"
-            );
             return (
               <Link
                 key={category.id}
@@ -449,12 +399,10 @@ export default function OrbitLandingHero({ lang, initialShowcase }: Props) {
                 className="orbit-category-card group absolute left-1/2 top-0 block aspect-[4/5] w-[155px] origin-bottom overflow-hidden rounded-[1.7rem] border border-white/80 bg-white shadow-[0_32px_80px_rgba(15,23,42,0.25)] outline-none focus-visible:ring-4 focus-visible:ring-blue-500/70 sm:w-[185px] md:w-[210px] lg:w-[230px]"
                 aria-label={`${copy.title}: ${copy.subtitle}`}
               >
-                {/* Supabase renders responsive card crops while non-Supabase images fall back unchanged. */}
+                {/* Category images are already normalized at upload; use the same public object URL as Categories. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={imageSources.src}
-                  srcSet={imageSources.srcSet}
-                  sizes="(max-width: 640px) 155px, (max-width: 1024px) 210px, 230px"
+                  src={category.image}
                   alt={copy.title}
                   width={480}
                   height={600}
