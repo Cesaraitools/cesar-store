@@ -27,7 +27,7 @@ const PUBLIC_CACHE_HEADERS = {
 
 function invalidateLandingShowcase() {
   try {
-    revalidateTag("landing-showcase");
+    revalidateTag("landing-showcase", { expire: 0 });
     revalidatePath("/");
   } catch (error) {
     console.warn("LANDING SHOWCASE INVALIDATION ERROR:", error);

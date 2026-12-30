@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       updatedBy: guard.access.userEmail,
     });
 
-    revalidateTag(STORE_MAINTENANCE_CACHE_TAG);
+    revalidateTag(STORE_MAINTENANCE_CACHE_TAG, { expire: 0 });
     await writeAudit({
       adminEmail: guard.access.userEmail,
       action: "store_maintenance_started",
@@ -99,7 +99,7 @@ export async function DELETE() {
   try {
     const schedule = await stopStoreMaintenance(guard.access.userEmail);
 
-    revalidateTag(STORE_MAINTENANCE_CACHE_TAG);
+    revalidateTag(STORE_MAINTENANCE_CACHE_TAG, { expire: 0 });
     await writeAudit({
       adminEmail: guard.access.userEmail,
       action: "store_maintenance_stopped",
