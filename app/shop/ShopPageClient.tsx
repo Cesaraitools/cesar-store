@@ -8,6 +8,7 @@ import { normalizeCategory } from "@/lib/category-normalizer";
 import { getSeoProductDescriptions } from "@/lib/product-seo-description";
 import { sortProducts, SortOption } from "@/lib/filters";
 import { useLanguage } from "@/context/LanguageContext";
+import type { ShopCategory } from "@/lib/server/catalog";
 import type { ProductCardData } from "@/types/product";
 import type { PromoData } from "@/types/promo";
 import { useStoreMaintenance } from "@/context/StoreMaintenanceContext";
@@ -21,20 +22,10 @@ import {
   Sparkles,
 } from "lucide-react";
 
-type Category = {
-  id: string;
-  image: string;
-  category: string;
-  en: { title: string; subtitle: string };
-  ar: { title: string; subtitle: string };
-  active: boolean;
-  order: number;
-};
-
 type Props = {
   searchParams: { category?: string; search?: string };
   initialProducts: ProductCardData[];
-  initialCategories: Category[];
+  initialCategories: ShopCategory[];
 };
 
 const INITIAL_VISIBLE_PRODUCTS = 24;

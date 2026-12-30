@@ -1,8 +1,5 @@
 import ShopPageClient from "./ShopPageClient";
-import {
-  getActiveCategories,
-  getActiveProducts,
-} from "@/lib/server/catalog";
+import { getShopCategories, getShopProducts } from "@/lib/server/catalog";
 import { compactText } from "@/lib/seo";
 import { getSeoProductDescriptions } from "@/lib/product-seo-description";
 import {
@@ -81,8 +78,8 @@ function toProductCardData(product: Product): ProductCardData {
 
 export default async function ShopPage({ searchParams }: Props) {
   const [products, categories] = await Promise.all([
-    getActiveProducts(),
-    getActiveCategories().catch((error) => {
+    getShopProducts(),
+    getShopCategories().catch((error) => {
       console.error("SHOP CATEGORIES ERROR:", error);
       return [];
     }),

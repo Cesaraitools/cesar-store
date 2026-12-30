@@ -1,5 +1,5 @@
 import { normalizeCategory } from "@/lib/category-normalizer";
-import { normalizeImagesArray } from "@/lib/image-normalizer";
+import { normalizeImagePath, normalizeImagesArray } from "@/lib/image-normalizer";
 import { unstable_noStore as noStore } from "next/cache";
 import {
   normalizeProductVariantOptions,
@@ -137,4 +137,95 @@ export async function getActiveCategories() {
   if (error) throw error;
 
   return (data || []) as CatalogCategory[];
+}
+
+export type ShopCategory = Pick<CatalogCategory, "id" | "category" | "ar" | "en" | "active" | "order">;
+
+type ShopRow = Omit<ProductRow, "image_url" | "images_json"> & {
+  cover: string | null;
+};
+
+// The catalog is searched and sorted locally, before the 24-card display limit.
+// A range is a transport batch only. PostgREST can cap it below our request.
+const SHOP_PAGE_SIZE = 1000;
+
+async function readShopRows<T extends { id: string }>(
+  readPage: (offset: number, end: number) => PromiseLike<{
+    data: T[] | null;
+    error: unknown;
+    count: number | null;
+  }>
+) {
+  const rows = new Map<string, T>();
+  let offset = 0;
+  let total: number | null = null;
+  do {
+    const { data, error, count } = await readPage(offset, offset + SHOP_PAGE_SIZE - 1);
+    if (error) throw error;
+    if (!data?.length) break;
+    if (offset === 0) total = count;
+    // A stock edit can move a record between pages during a request.
+    for (const row of data) rows.set(row.id, row);
+    offset += data.length;
+    if (total === null && data.length < SHOP_PAGE_SIZE) break;
+  } while (total === null || offset < total);
+  return Array.from(rows.values());
+}
+
+export async function getShopProducts() {
+  noStore();
+  const supabase = createAnonServerClient();
+  const rows = await readShopRows<ShopRow>((offset, end) =>
+    supabase
+      .from("products")
+      .select(
+        "id,name_ar,name_en,description_ar,description_en,price,category,cover:images_json->>0,stock,is_active,low_stock_threshold,variant_options_json,variants_json,created_at,updated_at",
+        offset === 0 ? { count: "exact" } : {}
+      )
+      .is("deleted_at", null)
+      .eq("is_active", true)
+      .gt("stock", 0)
+      .order("updated_at", { ascending: false })
+      .order("id")
+      .range(offset, end)
+  );
+
+  // Only legacy rows with no usable first image need gallery normalization
+  // or image_url. Keep the common path to a single cover URL per product.
+  const missing = rows.filter((row) => !normalizeImagePath(row.cover || ""));
+  const fallback = new Map<string, Pick<ProductRow, "image_url" | "images_json">>();
+  for (let start = 0; start < missing.length; start += 50) {
+    const ids = missing.slice(start, start + 50).map((row) => row.id);
+    const { data, error } = await supabase
+      .from("products")
+      .select("id,image_url,images_json")
+      .in("id", ids)
+      .is("deleted_at", null)
+      .eq("is_active", true)
+      .gt("stock", 0);
+    if (error) throw error;
+    for (const row of data || []) fallback.set(row.id, row);
+  }
+  return rows.map((row) =>
+    toProduct({
+      ...row,
+      image_url: row.cover,
+      images_json: null,
+      ...fallback.get(row.id),
+    })
+  );
+}
+
+export async function getShopCategories() {
+  noStore();
+  const supabase = createAnonServerClient();
+  return readShopRows<ShopCategory>((offset, end) =>
+    supabase
+      .from("categories")
+      .select("id,category,ar,en,active,order", offset === 0 ? { count: "exact" } : {})
+      .eq("active", true)
+      .order("order")
+      .order("id")
+      .range(offset, end)
+  );
 }
