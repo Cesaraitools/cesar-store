@@ -1,5 +1,5 @@
 import { getActiveProducts } from "@/lib/server/catalog";
-import { getSafeImage } from "@/lib/image-safe";
+import { getMerchantFeedImage } from "@/lib/server/merchant-image";
 import { getSeoProductDescription } from "@/lib/product-seo-description";
 import { absoluteUrl, getCategorySeo } from "@/lib/seo";
 import {
@@ -82,7 +82,7 @@ function googleProductCategory(product: Awaited<ReturnType<typeof getActiveProdu
 function productImages(product: Awaited<ReturnType<typeof getActiveProducts>>[number]) {
   return product.images
     .filter(Boolean)
-    .map((image) => absoluteUrl(getSafeImage(image)));
+    .map((image) => absoluteUrl(getMerchantFeedImage(image)));
 }
 
 function stableVariantId(productId: string, variantKey: string) {
@@ -154,7 +154,7 @@ export async function GET() {
           );
           const label = snapshot.label_ar || snapshot.label_en;
           const variantImage = absoluteUrl(
-            getSafeImage(getVariantDisplayImage(product, variant))
+            getMerchantFeedImage(getVariantDisplayImage(product, variant))
           );
           const images = [
             variantImage,
