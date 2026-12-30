@@ -543,61 +543,12 @@ export async function ensureMediaAssetForSource(
   };
 }
 
-export async function cleanupUnusedManagedImages(imageUrls: string[]) {
-  const supabase = createServiceRoleClient();
-  const candidatePaths = Array.from(
-    new Set(imageUrls.map((url) => getManagedStoragePath(url)).filter(Boolean))
-  ) as string[];
-
-  if (!candidatePaths.length) {
-    return { deletedPaths: [] as string[] };
-  }
-
-  const { data: allProducts, error: productsError } = await supabase
-    .from("products")
-    .select("images_json");
-
-  if (productsError) {
-    throw productsError;
-  }
-
-  const usedPaths = new Set<string>();
-
-  for (const product of allProducts || []) {
-    if (!Array.isArray(product.images_json)) continue;
-
-    for (const image of product.images_json) {
-      if (typeof image !== "string") continue;
-
-      const managedPath = getManagedStoragePath(image);
-      if (managedPath) {
-        usedPaths.add(managedPath);
-      }
-    }
-  }
-
-  const pathsToDelete = candidatePaths.filter((candidate) => !usedPaths.has(candidate));
-
-  if (!pathsToDelete.length) {
-    return { deletedPaths: [] as string[] };
-  }
-
-  const { error: removeError } = await supabase.storage
-    .from("upload")
-    .remove(pathsToDelete);
-
-  if (removeError) {
-    throw removeError;
-  }
-
-  const { error: deleteAssetError } = await supabase
-    .from("media_assets")
-    .delete()
-    .in("storage_path", pathsToDelete);
-
-  if (deleteAssetError) {
-    throw deleteAssetError;
-  }
-
-  return { deletedPaths: pathsToDelete };
+/**
+ * Public image URLs are durable identifiers: carts, order snapshots, external
+ * feeds and rollback manifests may still reference an image after a catalog edit.
+ * Retain ALL managed assets (originals and derivatives). Never infer deletion
+ * eligibility from current products alone. Keep the existing API return shape.
+ */
+export async function cleanupUnusedManagedImages(_imageUrls: string[]) {
+  return { deletedPaths: [] as string[] };
 }
