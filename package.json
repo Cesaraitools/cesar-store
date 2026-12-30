@@ -14,7 +14,7 @@
     "@capacitor/core": "^8.3.4",
     "@lottiefiles/lottie-player": "^2.0.12",
     "@react-pdf/renderer": "^4.3.2",
-    "@sentry/nextjs": "10.75.2",
+    "@sentry/nextjs": "10.78.3",
     "@supabase/auth-helpers-nextjs": "^0.15.0",
     "@supabase/auth-js": "2.97.0",
     "@supabase/ssr": "^0.9.0",
