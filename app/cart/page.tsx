@@ -15,17 +15,18 @@ import {
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { formatVariantSnapshot } from "@/lib/product-variants";
-import { getSafeImage } from "@/lib/image-safe";
+import { getOptimizedDeliveryImage, getSafeImage } from "@/lib/image-safe";
 import PurchasePausedPanel from "@/components/maintenance/PurchasePausedPanel";
 import { useStoreMaintenance } from "@/context/StoreMaintenanceContext";
 
 function CartItemImage({ src, alt }: { src?: string; alt: string }) {
   const safeSrc = getSafeImage(src);
-  const [displaySrc, setDisplaySrc] = useState(safeSrc);
+  const optimizedSrc = getOptimizedDeliveryImage(safeSrc, 160);
+  const [displaySrc, setDisplaySrc] = useState(optimizedSrc);
 
   useEffect(() => {
-    setDisplaySrc(safeSrc);
-  }, [safeSrc]);
+    setDisplaySrc(optimizedSrc);
+  }, [optimizedSrc]);
 
   return (
     <Image
@@ -36,7 +37,9 @@ function CartItemImage({ src, alt }: { src?: string; alt: string }) {
       sizes="112px"
       className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110"
       unoptimized
-      onError={() => setDisplaySrc("/placeholder.png")}
+      onError={() => setDisplaySrc((current) =>
+        current !== safeSrc && current !== "/placeholder.png" ? safeSrc : "/placeholder.png"
+      )}
     />
   );
 }

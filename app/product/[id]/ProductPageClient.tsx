@@ -11,7 +11,7 @@ import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { normalizeCategory } from "@/lib/category-normalizer";
 import { trackViewItem } from "@/lib/google-ads-tracking";
-import { getOptimizedDeliveryImage, getSafeImage } from "@/lib/image-safe";
+import { getOptimizedDeliveryImage, getSafeImage, recoverDeliveryImage } from "@/lib/image-safe";
 import { getSeoProductDescription } from "@/lib/product-seo-description";
 import { getCategorySeo } from "@/lib/seo";
 import {
@@ -99,7 +99,7 @@ export default function ProductPageClient({ product, categories }: Props) {
   const rawMainImage = getSafeImage(mainImage || productImages[0]);
   const safeMainImage = mainImageOptimizationFailed
     ? rawMainImage
-    : getOptimizedDeliveryImage(rawMainImage, 1200, 76);
+    : getOptimizedDeliveryImage(rawMainImage, 1200);
   const isOutOfStock =
     displayStock <= 0 ||
     (hasVariants && (!selectedVariant || selectedVariant.active === false));
@@ -366,18 +366,14 @@ export default function ProductPageClient({ product, categories }: Props) {
                     }`}
                   >
                     <Image
-                      src={getOptimizedDeliveryImage(image, 160, 65)}
+                      src={getOptimizedDeliveryImage(image, 160)}
                       alt={`${name}-${index + 1}`}
                       width={72}
                       height={72}
                       sizes="72px"
                       className="h-[72px] w-[72px] object-contain"
                       unoptimized
-                      onError={(event) => {
-                        if (event.currentTarget.src !== image) {
-                          event.currentTarget.src = image;
-                        }
-                      }}
+                      onError={(event) => recoverDeliveryImage(event.currentTarget, image)}
                     />
                   </button>
                 );

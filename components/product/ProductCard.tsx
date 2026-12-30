@@ -93,7 +93,7 @@ const isLowStock = displayStock > 0 && displayStock <= threshold;
   const name = lang === "ar" ? product.name.ar : product.name.en;
   const description = getSeoProductDescription(product, lang);
   const imageSrc = getSafeImage(product.images?.[0]);
-  const optimizedImageSrc = getOptimizedDeliveryImage(imageSrc, 520, 70);
+  const optimizedImageSrc = getOptimizedDeliveryImage(imageSrc, 520);
   const [displayImageSrc, setDisplayImageSrc] = useState(optimizedImageSrc);
   const theme = productThemes[normalizeCategory(product.category)] ?? fallbackTheme;
   const badge = product.badge ? badgeStyles[product.badge] : null;
@@ -166,7 +166,7 @@ const isLowStock = displayStock > 0 && displayStock <= threshold;
           unoptimized
           onError={() =>
             setDisplayImageSrc((current) =>
-              current !== imageSrc ? imageSrc : "/placeholder.png"
+              current !== imageSrc && current !== "/placeholder.png" ? imageSrc : "/placeholder.png"
             )
           }
         />
@@ -272,7 +272,9 @@ const isLowStock = displayStock > 0 && displayStock <= threshold;
             className="max-h-[92vh] max-w-[94vw] rounded-lg object-contain shadow-2xl"
             unoptimized
             onClick={(event) => event.stopPropagation()}
-            onError={() => setDisplayImageSrc("/placeholder.png")}
+            onError={() => setDisplayImageSrc((current) =>
+              current !== imageSrc && current !== "/placeholder.png" ? imageSrc : "/placeholder.png"
+            )}
           />
         </div>
       )}

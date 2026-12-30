@@ -1,8 +1,8 @@
 // lib/image-safe.ts
 
+import approvedImageMap from "./approved-image-delivery-map.json";
+
 const PLACEHOLDER = "/placeholder.png";
-const SUPABASE_PUBLIC_OBJECT_PATH = "/storage/v1/object/public/";
-const SUPABASE_PUBLIC_RENDER_PATH = "/storage/v1/render/image/public/";
 
 export function getSafeImage(src?: string): string {
   if (!src || typeof src !== "string") return PLACEHOLDER;
@@ -22,31 +22,26 @@ export function getSafeImage(src?: string): string {
 
 export function getOptimizedDeliveryImage(
   src?: string,
-  width = 640,
-  quality = 70
+  _width: 160 | 520 | 1200 = 520
 ): string {
-  const safeImage = getSafeImage(src);
+  const original = getSafeImage(src);
+  // Activate only verified pre-generated files. Never invoke Vercel image transforms.
+  const map: Record<string, string> = approvedImageMap;
+  const local = /^\/(?!\/)[^?#\\]+$/.test(original);
+  const base = "https://bdmumdbykzbozgkxtsmk.supabase.co/storage/v1/object/public/upload/";
+  if (!local && (!original.startsWith(base) || !/^(product|category)\/[^?#\\]+$/.test(original.slice(base.length)))) return original;
+  const key = _width + ":" + original;
+  const target = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : map[original];
+  if (typeof target !== "string" || !target.endsWith(".webp") || /[?#\\%]|\.\./.test(target)) return original;
+  if (local) return target.startsWith("/image-optimized/") ? target : original;
+  const folder = original.slice(base.length).split("/")[0];
+  return target.startsWith(base + folder + "/optimized-v1/") ? target : original;
+}
 
-  try {
-    const url = new URL(safeImage);
-    const isSupportedSupabaseImage =
-      url.protocol === "https:" &&
-      url.hostname.endsWith(".supabase.co") &&
-      url.pathname.includes(SUPABASE_PUBLIC_OBJECT_PATH) &&
-      /\.(?:png|jpe?g|webp)$/i.test(url.pathname);
-
-    if (!isSupportedSupabaseImage) return safeImage;
-
-    url.pathname = url.pathname.replace(
-      SUPABASE_PUBLIC_OBJECT_PATH,
-      SUPABASE_PUBLIC_RENDER_PATH
-    );
-    url.searchParams.set("width", String(Math.min(2500, Math.max(32, Math.round(width)))));
-    url.searchParams.set("quality", String(Math.min(100, Math.max(20, Math.round(quality)))));
-    url.searchParams.set("resize", "contain");
-
-    return url.toString();
-  } catch {
-    return safeImage;
-  }
+export function recoverDeliveryImage(image: HTMLImageElement, src?: string) {
+  const current = image.getAttribute("src");
+  if (current === PLACEHOLDER) return;
+  const original = getSafeImage(src);
+  image.removeAttribute("srcset");
+  image.setAttribute("src", current === original ? PLACEHOLDER : original);
 }

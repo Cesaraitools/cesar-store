@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getOptimizedDeliveryImage, getSafeImage } from "@/lib/image-safe";
+import { getOptimizedDeliveryImage, getSafeImage, recoverDeliveryImage } from "@/lib/image-safe";
 import type { PromoData } from "@/types/promo";
 import { useStoreMaintenance } from "@/context/StoreMaintenanceContext";
 
@@ -107,7 +107,7 @@ export default function ShopSidePromoSlider({
               }`}
             >
               <Image
-                src={getOptimizedDeliveryImage(slide.image, 520, 70)}
+                src={getOptimizedDeliveryImage(slide.image, 520)}
                 alt=""
                 fill
                 sizes="(min-width: 1280px) 240px, 1px"
@@ -115,11 +115,7 @@ export default function ShopSidePromoSlider({
                 priority={imagePriority && index === 0}
                 unoptimized
                 aria-hidden="true"
-                onError={(event) => {
-                  if (event.currentTarget.src !== slide.image) {
-                    event.currentTarget.src = slide.image;
-                  }
-                }}
+                onError={(event) => recoverDeliveryImage(event.currentTarget, slide.image)}
               />
             </div>
           ))}
@@ -170,18 +166,14 @@ export default function ShopSidePromoSlider({
                   }`}
                 >
                   <Image
-                    src={getOptimizedDeliveryImage(slide.image, 112, 65)}
+                    src={getOptimizedDeliveryImage(slide.image, 160)}
                     alt={slide.title}
                     width={48}
                     height={56}
                     sizes="48px"
                     className="h-14 w-12 object-cover"
                     unoptimized
-                    onError={(event) => {
-                      if (event.currentTarget.src !== slide.image) {
-                        event.currentTarget.src = slide.image;
-                      }
-                    }}
+                    onError={(event) => recoverDeliveryImage(event.currentTarget, slide.image)}
                   />
                 </button>
               ))}
