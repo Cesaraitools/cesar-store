@@ -7,14 +7,23 @@ require("ts-node").register({
 const map = require("../lib/approved-image-delivery-map.json");
 const { getOptimizedDeliveryImage, recoverDeliveryImage } = require("../lib/image-safe");
 const { images } = require("../next.config.js");
-const { hasMatch } = require("next/dist/shared/lib/match-remote-pattern");
 const origin = "https://bdmumdbykzbozgkxtsmk.supabase.co";
 const root = origin + "/storage/v1/object/public/upload/";
 const hash = "ab".repeat(16);
 const cover = root + "product/" + hash + ".jpeg";
 const banner = root + "category/normalized-882x360/" + hash + ".webp";
 const placeholder = "/placeholder.png";
-const allowed = (src) => hasMatch(images.domains || [], images.remotePatterns, new URL(src));
+// Check the declared, host-wide HTTPS pattern without importing Next internals.
+const allowed = (src) => {
+  const url = new URL(src);
+  return images.remotePatterns.some(pattern =>
+    pattern.protocol === "https" && url.protocol === "https:" &&
+    pattern.hostname === url.hostname && !url.port &&
+    !pattern.pathname && !pattern.port && !pattern.search
+  );
+};
+assert(!allowed("https://example.invalid/a.webp"));
+assert(!allowed(cover.replace("https:", "http:")));
 
 assert.equal(images.unoptimized, true);
 
