@@ -1,0 +1,29 @@
+# Local evidence, generated reports, media, and browser traces.
+.codex-artifacts/
+.playwright-cli/
+output/
+outputs/
+# Local database backups and product exports are not application inputs.
+/backups/
+/exports/
+tmp-ocr-test.png
+scripts/__pycache__/
+**/*.pyc
+
+# Sensitive account-recovery utilities are unrelated to the web application.
+tools/preformat_account_recovery/
+
+# Historical local operations are not runtime dependencies.
+scripts/apply-approved-product-descriptions.js
+scripts/audit-product-description-drafts.js
+scripts/generate_4x_arabic_instructions_pdf.py
+scripts/generate_4x_english_chinese_pdfs.py
+scripts/import-4x-products-2026-11-13.mjs
+scripts/prepare-approved-product-descriptions*.js
+scripts/prepare-category-image-normalization.py
+scripts/publish-category-image-normalization.mjs
+scripts/record-meta-review-evidence.mjs
+scripts/review-product-descriptions.js
+scripts/validate-approved-product-descriptions.js
+scripts/verify-category-image-normalization.py
+scripts/verify-social-meta-connection.ts

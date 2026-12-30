@@ -7,7 +7,8 @@ node_modules
 .env.sentry-build-plugin
 ~$*.xlsx
 supabase/.temp
-backups/*.
+# Local database and file backups, including nested and compressed copies.
+/backups/
 docs/search-indexing-batches-*.md
 docs/search-indexing-urls-*.txt
 .codex-*.log
@@ -24,3 +25,32 @@ Uncodemy_Project_Guide.pdf
 Uncodemy_Advanced_Google_Ads.pdf
 Uncodemy_Intro_Google_Ads.pdf
 What-Is-Google-Ads.pdf
+
+# Local generated artifacts and review evidence. Keep them on the workstation,
+# but never add them to the application repository.
+.codex-artifacts/
+.playwright-cli/
+output/
+outputs/
+scripts/__pycache__/
+*.py[cod]
+tmp-ocr-test.png
+
+# Account-recovery material belongs outside the Cesar Store application.
+tools/preformat_account_recovery/
+
+# Historical one-off operations. Their retention is documented in
+# docs/local-artifact-retention-inventory-2026-11-29.md.
+scripts/apply-approved-product-descriptions.js
+scripts/audit-product-description-drafts.js
+scripts/generate_4x_arabic_instructions_pdf.py
+scripts/generate_4x_english_chinese_pdfs.py
+scripts/import-4x-products-2026-11-13.mjs
+scripts/prepare-approved-product-descriptions*.js
+scripts/prepare-category-image-normalization.py
+scripts/publish-category-image-normalization.mjs
+scripts/record-meta-review-evidence.mjs
+scripts/review-product-descriptions.js
+scripts/validate-approved-product-descriptions.js
+scripts/verify-category-image-normalization.py
+scripts/verify-social-meta-connection.ts
