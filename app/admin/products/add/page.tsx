@@ -1,4 +1,5 @@
 ﻿"use client";
+import { prepareProductFile } from "@/lib/prepare-product-file";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -77,7 +78,7 @@ export default function AddProductPage() {
         const file = files[i];
 
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", await prepareProductFile(file));
         formData.append("type", "product");
 
         const res = await fetch("/api/upload", {

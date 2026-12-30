@@ -1,4 +1,5 @@
 ﻿"use client";
+import { prepareProductFile } from "@/lib/prepare-product-file";
 
 import { use, useEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -164,7 +165,7 @@ export default function EditProductPage({ params: routeParams }: Props) {
 
       for (const file of files) {
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", await prepareProductFile(file));
         formData.append("type", "product");
 
         const res = await fetch("/api/upload", {
