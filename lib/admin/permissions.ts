@@ -72,7 +72,7 @@ export async function getAdminAccess(): Promise<AdminAccess> {
   }
 
   const reviewerSession = parseAdminSessionCookie(
-    cookies().get(SESSION_COOKIE_NAME)?.value
+    (await cookies()).get(SESSION_COOKIE_NAME)?.value
   );
 
   if (reviewerSession?.token.startsWith("meta-reviewer-")) {
@@ -83,7 +83,7 @@ export async function getAdminAccess(): Promise<AdminAccess> {
     };
   }
 
-  const supabase = createServerClient();
+  const supabase = await createServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

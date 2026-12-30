@@ -120,7 +120,7 @@ export async function POST(request: Request) {
   if (guard.response) return guard.response;
 
   try {
-    const authSupabase = createServerClient();
+    const authSupabase = await createServerClient();
     const {
       data: { user },
     } = await authSupabase.auth.getUser();

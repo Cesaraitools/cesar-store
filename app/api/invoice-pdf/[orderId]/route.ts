@@ -325,7 +325,8 @@ function renderInvoiceHtml(order: any, requestUrl: string) {
 </html>`;
 }
 
-export async function GET(req: Request, { params }: { params: { orderId: string } }) {
+export async function GET(req: Request, { params: routeParams }: { params: Promise<{ orderId: string }> }) {
+  const params = await routeParams;
   const orderId = params.orderId;
 
   try {

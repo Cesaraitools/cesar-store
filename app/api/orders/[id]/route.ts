@@ -40,7 +40,7 @@ async function resolveUser(request: Request) {
     return user ?? null;
   }
 
-  const supabase = createServerClient();
+  const supabase = await createServerClient();
 
   const {
     data: { user },
@@ -59,8 +59,9 @@ function normalizeStatus(status: string | null) {
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   try {
     const user = await resolveUser(request);
 

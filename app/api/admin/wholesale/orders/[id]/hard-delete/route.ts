@@ -20,8 +20,9 @@ function getErrorMessage(error: unknown) {
 
 export async function POST(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   const guard = await requireAdminRole(["full"]);
   if (guard.response) return guard.response;
 

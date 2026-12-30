@@ -216,7 +216,7 @@ console.log("RESET START", {
     const guard = await requireAdminRole(["full"]);
     if (guard.response) return guard.response;
 
-const authSupabase = createServerClient();
+const authSupabase = await createServerClient();
 
 const {
   data: { user },

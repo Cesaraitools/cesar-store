@@ -25,8 +25,9 @@ const supabase = createClient(
 
 export async function GET(
   request: Request,
-  { params }: { params: { orderId: string } }
+  { params: routeParams }: { params: Promise<{ orderId: string }> }
 ) {
+  const params = await routeParams;
   try {
     const { orderId } = params;
     const user = await resolveRequestUser(request);

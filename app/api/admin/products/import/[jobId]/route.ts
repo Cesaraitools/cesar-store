@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { jobId: string } }
+  { params: routeParams }: { params: Promise<{ jobId: string }> }
 ) {
+  const params = await routeParams;
   try {
     const guard = await requireAdminRole(["full"]);
     if (guard.response) return guard.response;
@@ -31,8 +32,9 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { jobId: string } }
+  { params: routeParams }: { params: Promise<{ jobId: string }> }
 ) {
+  const params = await routeParams;
   try {
     const guard = await requireAdminRole(["full"]);
     if (guard.response) return guard.response;

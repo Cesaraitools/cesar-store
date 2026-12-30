@@ -100,8 +100,9 @@ function databaseErrorCode(message: string) {
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { orderId: string } }
+  { params: routeParams }: { params: Promise<{ orderId: string }> }
 ) {
+  const params = await routeParams;
   try {
     const guard = await requireAdminRole(["full", "orders"]);
     if (guard.response) return guard.response;

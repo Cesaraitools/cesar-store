@@ -6,8 +6,9 @@ export const dynamic = "force-dynamic";
 
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   const guard = await requireAdminRole(["full"]);
   if (guard.response) return guard.response;
 

@@ -11,7 +11,7 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const pathname = headers().get("x-admin-pathname") || "/admin";
+  const pathname = (await headers()).get("x-admin-pathname") || "/admin";
   const access = await getAdminAccess();
 
   if (!access.hasAdminSession) {

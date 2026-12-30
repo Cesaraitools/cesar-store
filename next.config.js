@@ -143,21 +143,19 @@ const nextConfig = {
       },
     ];
   },
-  experimental: {
-    outputFileTracingExcludes: {
-      "/api/upload": ["./.git/**/*", "./.next/cache/**/*", "./public/**/*"],
-      "/api/products": ["./.git/**/*", "./.next/cache/**/*", "./public/**/*"],
-      "/api/admin/products/import": [
-        "./.git/**/*",
-        "./.next/cache/**/*",
-        "./public/**/*",
-      ],
-      "/api/admin/products/import/*": [
-        "./.git/**/*",
-        "./.next/cache/**/*",
-        "./public/**/*",
-      ],
-    },
+  outputFileTracingExcludes: {
+    "/api/upload": ["./.git/**/*", "./.next/cache/**/*", "./public/**/*"],
+    "/api/products": ["./.git/**/*", "./.next/cache/**/*", "./public/**/*"],
+    "/api/admin/products/import": [
+      "./.git/**/*",
+      "./.next/cache/**/*",
+      "./public/**/*",
+    ],
+    "/api/admin/products/import/*": [
+      "./.git/**/*",
+      "./.next/cache/**/*",
+      "./public/**/*",
+    ],
   },
 };
 

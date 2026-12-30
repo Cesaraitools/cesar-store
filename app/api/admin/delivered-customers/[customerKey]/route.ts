@@ -151,8 +151,9 @@ async function loadUserEmailMap(userIds: string[]) {
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { customerKey: string } }
+  { params: routeParams }: { params: Promise<{ customerKey: string }> }
 ) {
+  const params = await routeParams;
   try {
     const guard = await requireAdminRole(["full"]);
     if (guard.response) return guard.response;

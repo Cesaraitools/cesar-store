@@ -9,7 +9,7 @@ import { rateLimit } from "@/lib/rateLimit";
 export const dynamic = "force-dynamic";
 
 async function getUser() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error,

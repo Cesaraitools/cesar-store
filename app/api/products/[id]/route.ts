@@ -14,8 +14,9 @@ const supabase = createClient(
 // GET /api/products/[id]
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   try {
    const { data: product, error } = await supabase
   .from("products")

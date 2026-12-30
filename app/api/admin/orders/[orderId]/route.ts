@@ -42,8 +42,9 @@ function resolveOrderStatus(orderStatus?: string | null, trackingStatus?: string
 
 export async function GET(
   req: Request,
-  { params }: { params: { orderId: string } }
+  { params: routeParams }: { params: Promise<{ orderId: string }> }
 ) {
+  const params = await routeParams;
   try {
     /* 🔒 Security */
     const guard = await requireAdminRole(["full", "orders"]);

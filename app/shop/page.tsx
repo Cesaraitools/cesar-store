@@ -10,7 +10,7 @@ import {
 import type { Product, ProductCardData } from "@/types/product";
 
 type Props = {
-  searchParams: { category?: string; search?: string };
+  searchParams: Promise<{ category?: string; search?: string }>;
 };
 
 export const dynamic = "force-dynamic";
@@ -87,7 +87,7 @@ export default async function ShopPage({ searchParams }: Props) {
 
   return (
     <ShopPageClient
-      searchParams={searchParams}
+      searchParams={await searchParams}
       initialProducts={products.map(toProductCardData)}
       initialCategories={categories}
     />

@@ -424,8 +424,9 @@ function renderWholesaleOrderReportHtml(params: {
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   try {
     const guard = await requireAdminRole(["full", "orders"]);
     if (guard.response) return guard.response;

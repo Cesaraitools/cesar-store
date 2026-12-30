@@ -4,9 +4,7 @@ import {
 } from "@/lib/agent-discovery";
 
 type RouteContext = {
-  params: {
-    slug: string[];
-  };
+  params: Promise<{ slug: string[] }>;
 };
 
 function escapeHtml(value: string) {
@@ -18,9 +16,9 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#039;");
 }
 
-export function GET(request: Request, { params }: RouteContext) {
+export async function GET(request: Request, { params }: RouteContext) {
   const url = new URL(request.url);
-  const pathname = `/${params.slug.join("/")}`;
+  const pathname = `/${(await params).slug.join("/")}`;
 
   if (acceptsMarkdown(request.headers.get("accept"))) {
     return new Response(buildNotFoundMarkdown(pathname, url.origin), {

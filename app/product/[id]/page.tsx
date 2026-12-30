@@ -26,13 +26,13 @@ import { isStoreMaintenanceActive } from "@/lib/store-maintenance";
 import { getCachedStoreMaintenanceSchedule } from "@/lib/server/store-maintenance";
 
 type Props = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getActiveProductById(params.id);
+  const product = await getActiveProductById((await params).id);
 
   if (!product) {
     return {
@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const [product, categories, maintenanceSchedule] = await Promise.all([
-    getActiveProductById(params.id),
+    getActiveProductById((await params).id),
     getActiveCategories().catch((error) => {
       console.error("PRODUCT CATEGORIES ERROR:", error);
       return [];

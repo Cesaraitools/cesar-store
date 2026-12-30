@@ -17,8 +17,9 @@ function getRequestIp(request: Request) {
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   try {
     if (!(await rateLimit(`${getRequestIp(request)}:wholesale-catalog-item:get`, 80, 60000))) {
       return NextResponse.json({ error: "طلبات كثيرة خلال وقت قصير. حاول مرة أخرى بعد لحظات." }, { status: 429 });
@@ -30,7 +31,7 @@ export async function GET(
       wholesaleStatus: null,
     };
 
-    const supabase = createClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

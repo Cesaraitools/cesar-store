@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useState, useRef } from "react";
+import { use, useEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/types/product";
 import type { ProductVariant, ProductVariantOption } from "@/types/product";
@@ -13,7 +13,7 @@ type Category = {
 };
 
 type Props = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 function getVariantStockTotal(variants: ProductVariant[]) {
@@ -23,7 +23,8 @@ function getVariantStockTotal(variants: ProductVariant[]) {
   }, 0);
 }
 
-export default function EditProductPage({ params }: Props) {
+export default function EditProductPage({ params: routeParams }: Props) {
+  const params = use(routeParams);
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 

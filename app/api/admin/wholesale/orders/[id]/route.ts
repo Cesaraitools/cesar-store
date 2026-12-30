@@ -19,8 +19,9 @@ const ORDER_STATUSES = new Set<WholesaleOrderStatus>([
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   const guard = await requireAdminRole(["full"]);
   if (guard.response) return guard.response;
 
@@ -55,8 +56,9 @@ export async function PATCH(
 
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await routeParams;
   const guard = await requireAdminRole(["full"]);
   if (guard.response) return guard.response;
 
