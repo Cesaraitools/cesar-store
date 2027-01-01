@@ -15,7 +15,7 @@ const HOMEPAGE_FALLBACK_DELAY_MS = 60_000;
 
 export default function DeferredToaster() {
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(pathname !== "/");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     if (pathname !== "/") {
