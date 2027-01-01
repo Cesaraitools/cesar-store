@@ -25,6 +25,14 @@ import { getSeoProductDescription } from "@/lib/product-seo-description";
 import { isStoreMaintenanceActive } from "@/lib/store-maintenance";
 import { getCachedStoreMaintenanceSchedule } from "@/lib/server/store-maintenance";
 
+const schemaPilot = new Map<string,string>([["https://bdmumdbykzbozgkxtsmk.supabase.co/storage/v1/object/public/upload/product/3079b269397dfd38f7eba39f9bea7c46.png", "/products/pilot-v1/9df318eb86151d8eb8b9f644b37c357981978a8ba45ba77b39689cc586c89357.webp"], ["https://bdmumdbykzbozgkxtsmk.supabase.co/storage/v1/object/public/upload/product/3ac3e28564b348a3b8a846fdbbf0e72d.png", "/products/pilot-v1/e98b8ecee30a0ef21d6548170bdb8dd9ec151810335a82d2ce04ea50a49dfb14.webp"], ["https://bdmumdbykzbozgkxtsmk.supabase.co/storage/v1/object/public/upload/product/08cd01daf9b24f9706c9bac26f750c8d.png", "/products/pilot-v1/c671356691bc684b51e08c1074fbc83d9b305004d1c61872ed6c9674a8a26d4c.webp"]]);
+function schemaPrimary(src?: string) {
+  const original = getSafeImage(src);
+  const path = schemaPilot.get(original);
+  if (!path) return original;
+  return process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL ? "https://"+process.env.VERCEL_URL+path : absoluteUrl(path);
+}
+
 type Props = {
   params: Promise<{ id: string }>;
 };
@@ -95,7 +103,7 @@ export default async function ProductPage({ params }: Props) {
   const title = product.name.ar || product.name.en;
   const description = getSeoProductDescription(product, "ar");
   const images = product.images.length
-    ? product.images.map((image) => absoluteUrl(getSafeImage(image)))
+    ? product.images.map((image, i) => absoluteUrl(i === 0 ? schemaPrimary(image) : getSafeImage(image)))
     : [absoluteUrl(getSafeImage())];
   const productUrl = absoluteUrl(`/product/${product.id}`);
   const categorySeo = getCategorySeo(product.category);
@@ -180,7 +188,7 @@ export default async function ProductPage({ params }: Props) {
           const variantLabel = snapshot.label_ar || snapshot.label_en;
           const variantUrl = `${productUrl}?variant=${encodeURIComponent(variant.key)}`;
           const variantImage = absoluteUrl(
-            getSafeImage(getVariantDisplayImage(product, variant))
+            schemaPrimary(getVariantDisplayImage(product, variant))
           );
 
           return {
@@ -188,7 +196,7 @@ export default async function ProductPage({ params }: Props) {
             "@id": `${productUrl}#variant-${index + 1}`,
             name: variantLabel ? `${title} - ${variantLabel}` : title,
             description: compactText(description, 500),
-            image: [variantImage, ...images.filter((image) => image !== variantImage)],
+            image: [variantImage, ...images.filter((image) => absoluteUrl(schemaPrimary(image)) !== variantImage)],
             sku: `${product.id}-${variant.id}`,
             url: variantUrl,
             isVariantOf: { "@id": `${productUrl}#product-group` },
