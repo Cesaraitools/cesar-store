@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   reactStrictMode: true,
   images: {
     unoptimized: true,
@@ -44,6 +45,35 @@ const nextConfig = {
     ];
 
     return [
+      // Keep sensitive pages out of shared caches and third-party frames.
+      ...[
+        "/admin/:path*",
+        "/admin-login",
+        "/auth/:path*",
+        "/cart",
+        "/checkout",
+        "/confirm",
+        "/review",
+        "/orders/:path*",
+        "/wholesale/account/:path*",
+        "/wholesale/orders/:path*",
+        "/wholesale/apply",
+        "/wholesale/status",
+      ].map((source) => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      })),
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       {
         source: "/",
         headers: [
